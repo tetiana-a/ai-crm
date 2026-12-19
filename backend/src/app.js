@@ -13,6 +13,8 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import { errorMiddleware } from './middleware/errorMiddleware.js';
 import webhookRoutes from './routes/webhookRoutes.js';
 
+import portfolioRoutes from './routes/portfolioRoutes.js';
+
 const app = express();
 
 const allowedOrigins = [
@@ -23,6 +25,7 @@ const allowedOrigins = [
 ].filter(Boolean);
 
 app.use(helmet());
+app.use('/api/portfolio', portfolioRoutes);
 
 app.use(
   cors({
