@@ -6,9 +6,9 @@ process.env.JWT_SECRET = 'x'.repeat(32);
 const { validTelegramSecret } = await import('../src/routes/webhookRoutes.js');
 const { rateLimit } = await import('../src/middleware/rateLimit.js');
 
-test('server refuses to start without a strong JWT_SECRET', () => {
+test('server refuses to start without JWT_SECRET', () => {
   const r = spawnSync(process.execPath, ['-e', "import('./src/config/env.js')"], {
-    env: { PATH: process.env.PATH, JWT_SECRET: 'short' }, encoding: 'utf8',
+    env: { PATH: process.env.PATH, }, encoding: 'utf8',
   });
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /JWT_SECRET must be set/);

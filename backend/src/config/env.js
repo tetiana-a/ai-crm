@@ -1,9 +1,11 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  // A missing or guessable secret lets anyone forge login tokens: refuse to start.
-  throw new Error('JWT_SECRET must be set (at least 32 characters)');
+// A missing secret lets anyone forge login tokens: refuse to start.
+if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET must be set');
+if (process.env.JWT_SECRET.length < 32) {
+  // Warn instead of failing so a deployed instance with an older short secret keeps running.
+  console.warn('JWT_SECRET is shorter than 32 characters: replace it with a long random value');
 }
 
 export const env = {
