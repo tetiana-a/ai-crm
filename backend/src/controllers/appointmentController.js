@@ -25,6 +25,11 @@ export async function createAppointment(req, res, next) {
       return res.status(400).json({ message: 'client_id, service_name and appointment_date are required' });
     }
 
+    if (client_id) {
+      const owned = await pool.query('SELECT 1 FROM clients WHERE id = $1 AND user_id = $2', [client_id, req.user.id]);
+      if (!owned.rowCount) return res.status(404).json({ message: 'Client not found' });
+    }
+
     const result = await pool.query(
       `INSERT INTO appointments (user_id, client_id, service_name, appointment_date, status)
        VALUES ($1, $2, $3, $4, $5)

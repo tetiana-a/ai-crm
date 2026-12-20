@@ -1,15 +1,20 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import authMiddleware from '../middleware/authMiddleware.js';
+import { rateLimit } from '../middleware/rateLimit.js';
+import { env } from '../config/env.js';
+
+const authLimit = rateLimit({ limit: 10, windowMs: 15 * 60 * 1000 });
 
 const router = express.Router();
 
 router.get('/telegram-link-code', authMiddleware, async (req, res) => {
   try {
     const userId = req.user.id;
-    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const code = randomBytes(6).toString('hex').toUpperCase();
 
     await pool.query(
       `UPDATE users SET telegram_code = $1 WHERE id = $2`,
@@ -25,7 +30,7 @@ router.get('/telegram-link-code', authMiddleware, async (req, res) => {
   }
 });
 
-router.post('/register', async (req, res) => {
+router.post('/register', authLimit, async (req, res) => {
   try {
     const { name, email, password, preferred_language } = req.body;
 
@@ -35,9 +40,9 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    if (typeof email !== 'string' || typeof password !== 'string' || password.length < 8 || password.length > 128) {
       return res.status(400).json({
-        message: 'Password must be at least 6 characters',
+        message: 'Password must be 8 to 128 characters',
       });
     }
 
@@ -76,7 +81,7 @@ router.post('/register', async (req, res) => {
         email: user.email,
         role: user.role,
       },
-      process.env.JWT_SECRET,
+      env.jwtSecret,
       { expiresIn: '7d' }
     );
 
@@ -93,11 +98,11 @@ router.post('/register', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', authLimit, async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return res.status(400).json({
         message: 'Email and password are required',
       });
@@ -135,7 +140,7 @@ router.post('/login', async (req, res) => {
         email: user.email,
         role: user.role,
       },
-      process.env.JWT_SECRET,
+      env.jwtSecret,
       { expiresIn: '7d' }
     );
 
