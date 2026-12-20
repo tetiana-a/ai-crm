@@ -53,10 +53,11 @@ PORT=5000
 NODE_ENV=development
 FRONTEND_URL=http://localhost:5173
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ai_crm_saas
-JWT_SECRET=change_this_secret
+JWT_SECRET=  # мінімум 32 випадкові символи: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 OPENAI_API_KEY=your_openai_api_key
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 TELEGRAM_CHAT_ID=your_chat_id
+TELEGRAM_WEBHOOK_SECRET=  # випадковий рядок; той самий передається як secret_token у setWebhook
 N8N_WEBHOOK_URL=https://your-n8n-instance/webhook/reminder
 ```
 
@@ -124,6 +125,9 @@ Backend відправляє запит до OpenAI і повертає гото
 Щоб працювали Telegram notifications:
 - заповни `TELEGRAM_BOT_TOKEN`
 - заповни `TELEGRAM_CHAT_ID`
+- заповни `TELEGRAM_WEBHOOK_SECRET` і перереєструй вебхук із тим самим значенням:
+  `https://api.telegram.org/bot<TOKEN>/setWebhook?url=<BACKEND>/api/webhooks/telegram&secret_token=<SECRET>`
+  (поки змінна не задана, бекенд приймає вебхук без перевірки і пише попередження в лог)
 
 Після створення нового запису backend відправить повідомлення в Telegram.
 

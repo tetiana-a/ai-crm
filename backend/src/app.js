@@ -16,6 +16,8 @@ import webhookRoutes from './routes/webhookRoutes.js';
 import portfolioRoutes from './routes/portfolioRoutes.js';
 
 const app = express();
+// Behind Render's proxy: lets req.ip be the client address for rate limiting.
+app.set('trust proxy', 1);
 
 const allowedOrigins = [
   env.frontendUrl,
